@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ReadTrack.Api.DTOs;
 using ReadTrack.Api.Services;
+using ReadTrack.Api.Models;
 
 
 namespace ReadTrack.Api.Controllers;
@@ -17,9 +18,9 @@ public class BooksController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<BookResponseDto>> GetAll()
+    public ActionResult<List<BookResponseDto>> GetAll([FromQuery] ReadingStatus? status = null, [FromQuery] string? search = null)
     {
-        return Ok(_bookService?.GetAllBooks());
+        return Ok(_bookService?.GetAllBooks(status, search));
     }
 
     [HttpGet("{id:int}")]

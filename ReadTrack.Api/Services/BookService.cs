@@ -13,9 +13,22 @@ public class BookService : IBookServices
 
     private int _nextId = 3;
 
-    public List<BookResponseDto> GetAllBooks()
+    public List<BookResponseDto> GetAllBooks(ReadingStatus? status = null, string? search = null)
     {
-        return _books.Select(MapToDto).ToList();
+        var query = _books.AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(b => b.ReadingStatus == status.Value);
+        }
+
+        if (!string.IsNullOrEmpty(search))
+        {
+            var term = search.Trim();
+            query = query.Where(b => b.Title.Contains(term, StringComparison.OrdinalIgnoreCase) || b.Author.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query.Select(MapToDto).ToList();
     }
 
     public BookResponseDto? GetBookById(int id)
